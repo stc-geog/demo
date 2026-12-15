@@ -340,6 +340,54 @@ table.geo td.l{text-align:left;font-weight:700}
 @media (max-width:820px){.dualmap{grid-template-columns:1fr}}
 .dualmap .mapsvg{min-width:0;width:100%}
 
+/* ===== 手機版模式（body.mob） ===== */
+body.mob .topin{padding:7px 8px;gap:6px}
+body.mob .logo h1{font-size:16.5px}
+body.mob .logo p{font-size:10.5px}
+body.mob .tbtn{padding:8px 10px;font-size:12.5px;min-height:38px}
+body.mob .tabs{position:fixed;left:0;right:0;top:auto;bottom:0;border-top:1px solid var(--line);border-bottom:none;box-shadow:0 -2px 14px rgba(15,23,42,.12);z-index:70}
+body.mob .tabsin{padding:0 4px;gap:0;overflow-x:auto}
+body.mob .tab{flex:1 0 auto;min-width:66px;font-size:12px;padding:11px 6px;border-bottom:none;border-top:3px solid transparent}
+body.mob .tab.on{border-top-color:var(--brand);border-bottom-color:transparent}
+body.mob main{padding:10px 8px 86px}
+body.mob .card{padding:13px 12px;border-radius:13px;margin-bottom:12px}
+body.mob .btn{min-height:44px;padding:11px 14px;font-size:15px}
+body.mob .btn.sm{min-height:38px;font-size:13.5px;padding:9px 12px}
+body.mob .opts{grid-template-columns:1fr;gap:9px}
+body.mob .opt{min-height:54px;font-size:16.5px;border-radius:13px}
+body.mob .lvgrid{grid-template-columns:1fr;gap:10px}
+body.mob .lvcard{padding:13px}
+body.mob .lvcard h4{font-size:17px}
+body.mob .mapbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:7px 6px;gap:5px}
+body.mob .mbtn{min-height:40px;font-size:13.5px;padding:8px 11px}
+body.mob .mapbar .sep{display:none}
+body.mob .mapscroll{max-height:none;padding:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.mob .mapscroll>div{min-width:0 !important}
+body.mob .mapwrap{max-width:100% !important}
+body.mob .mapsvg{width:100%}
+body.mob .chip{min-height:40px;font-size:14px;padding:8px 12px}
+body.mob .qstem{font-size:16.5px}
+body.mob .qhint{font-size:13.5px}
+body.mob .qhead{gap:8px}
+body.mob .maplay{gap:10px}
+body.mob .dualmap{grid-template-columns:1fr}
+
+/* ===== 圖釘分色：靜止圖釘大洲＝朱紅、大洋＝深藍；閃爍／選中目標點＝藍色（沿用原設計） ===== */
+.pin.ocean .pin-dot{fill:#1D4ED8}
+.pin.ocean .pin-glow{fill:#1D4ED8}
+.pin.sel .pin-dot{fill:#1D4ED8}
+.pin.sel .pin-glow{fill:#1D4ED8;opacity:.22}
+.pin.ocean.sel .pin-dot{fill:#1D4ED8}
+.pin.ocean.sel .pin-glow{fill:#1D4ED8;opacity:.22}
+.pin.pulse .pin-dot{fill:#1D4ED8;animation:pinPulse 1.05s ease-in-out infinite}
+.pin.pulse .pin-glow{fill:#1D4ED8;opacity:.30}
+.pin.pulse .pin-glow{animation:pinGlow 1.05s ease-in-out infinite}
+.pin.ocean.pulse .pin-dot{fill:#1D4ED8}
+.pin.ocean.pulse .pin-glow{fill:#1D4ED8}
+.pin.ok .pin-dot,.pin.ok .pin-glow{fill:#15803D}
+.pin.no .pin-dot{fill:#6B7280}
+.pin.no .pin-glow{fill:#6B7280}
+
 /* ===== 官方空白標準世界地圖（GS(2016)2962 號）· 教學輔助層 ===== */
 .blankSvg{background:#fff}
 .bname{font-size:54px;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:13px;stroke-linejoin:round;fill:#1F2937}
@@ -383,6 +431,7 @@ table.geo td.l{text-align:left;font-weight:700}
       <button class="lbtn on" data-lang="zh" aria-pressed="true">中文</button>
       <button class="lbtn" data-lang="en" aria-pressed="false">EN</button>
     </div>
+    <button class="tbtn" id="btnMob" aria-pressed="false">📱 手機版</button>
     <button class="tbtn" id="btnSound" aria-pressed="true">🔊 音效</button>
     <button class="tbtn" id="btnName">✏️ 學生資料</button>
     <button class="tbtn" id="btnPrint">🖨️ 列印紀錄</button>
@@ -1017,7 +1066,7 @@ function buildOfficialMapSVG(opts){
     var a = ANCHORS[it.id];
     if(!a) return;
     var p = proj(a[0], a[1]);
-    var cls = 'pin';
+    var cls = 'pin' + (it.type === 'ocean' ? ' ocean' : '');
     if(selectedId === it.id) cls += ' sel';
     if(okId === it.id) cls += ' ok';
     if(noId === it.id) cls += ' no';
@@ -1176,7 +1225,7 @@ function buildBlankMapSVG(opts){
       var a = BLANK_PINS[it.id];
       if(!a) return;
       var p = blankProj(a[0], a[1]);
-      var cls = 'pin';
+      var cls = 'pin' + (it.type === 'ocean' ? ' ocean' : '');
       if(selectedId === it.id) cls += ' sel';
       if(okId === it.id) cls += ' ok';
       if(noId === it.id) cls += ' no';
@@ -1323,11 +1372,13 @@ function renderMap(){
 
   html += '<div class="maplegend">';
   if(MAP_UI.mode === 'official' || MAP_UI.mode === 'both'){
-    html += '<span class="lg-item"><span class="lg-swatch" style="background:#DC2626;border-color:#7F1D1D;border-radius:50%"></span>' + T('紅點＝洲／洋的中心位置','Red dot = centre of the continent / ocean') + '</span>';
+    html += '<span class="lg-item"><span class="lg-swatch" style="background:#DC2626;border-color:#7F1D1D;border-radius:50%"></span>' + T('紅點＝大洲的中心位置','Red dot = centre of a continent') + '</span>';
+    html += '<span class="lg-item"><span class="lg-swatch" style="background:#1D4ED8;border-color:#1E3A8A;border-radius:50%"></span>' + T('藍點＝大洋的中心位置','Blue dot = centre of an ocean') + '</span>';
     html += '<span style="color:var(--ink3);font-size:12px">' + T('🗺️ 官方彩色世界地圖．審圖號 GS(2023)1549 號（太平洋中心）','Official colour world map, Approval No. GS(2023)1549 (Pacific-centred)') + '</span>';
   }
   if(MAP_UI.mode === 'blank' || MAP_UI.mode === 'both'){
-    html += '<span class="lg-item"><span class="lg-swatch" style="background:#DC2626;border-color:#7F1D1D;border-radius:50%"></span>' + T('紅點＝洲／洋的中心位置','Red dot = centre of the continent / ocean') + '</span>';
+    html += '<span class="lg-item"><span class="lg-swatch" style="background:#DC2626;border-color:#7F1D1D;border-radius:50%"></span>' + T('紅點＝大洲的中心位置','Red dot = centre of a continent') + '</span>';
+    html += '<span class="lg-item"><span class="lg-swatch" style="background:#1D4ED8;border-color:#1E3A8A;border-radius:50%"></span>' + T('藍點＝大洋的中心位置','Blue dot = centre of an ocean') + '</span>';
     html += '<span style="color:var(--ink3);font-size:12px">' + T('📄 官方空白世界地圖．審圖號 GS(2016)2962 號（150°E 為中央經線，比例尺 1 : 100 000 000）','Official blank world map, Approval No. GS(2016)2962 (central meridian 150°E, scale 1:100,000,000)') + '</span>';
   }
   if(MAP_UI.mode === 'schematic' || MAP_UI.mode === 'both'){
@@ -1366,7 +1417,7 @@ function renderMap(){
   html += '<h3 style="margin:0">🧭 ' + T('探索清單','Exploration Checklist') + '</h3>';
   html += '<span class="pill g">' + visitedCount + ' / 11</span>';
   html += '</div>';
-  html += '<p class="sub" style="margin:4px 0 8px">' + T('撳下方名稱、官方地圖紅點或示意圖方塊，完成全部 11 個大洲大洋探索：','Tap a name below, a red dot on the official map, or a schematic block to explore all 11 items:') + '</p>';
+  html += '<p class="sub" style="margin:4px 0 8px">' + T('撳下方名稱、官方地圖圖釘（紅＝大洲、藍＝大洋；閃爍嘅藍點＝目前目標）或示意圖方塊，完成全部 11 個大洲大洋探索：','Tap a name below, a map pin (red = continent, blue = ocean; the pulsing blue dot = current target) or a schematic block to explore all 11 items:') + '</p>';
 
   html += '<div style="font-size:12.5px;font-weight:800;color:#92400E;margin-top:6px">' + T('七大洲（暖黃／冰白方塊）：','7 Continents:') + '</div>';
   html += '<div class="badgeList">';
@@ -1475,7 +1526,7 @@ var LEVELS_META = [
   { id:4, isMap:false, zh:'第 4 關：海陸相對位置', en:'Level 4: Relative Positions', descZh:'判斷各大洲相鄰的大洋，以及各大洋周邊的大洲。', descEn:'Match continents with their bordering oceans and vice versa.' },
   { id:5, isMap:false, zh:'第 5 關：面積大小與半球分布', en:'Level 5: Area Ranking & Hemispheres', descZh:'考核七大洲四大洋面積排序及南北半球、海陸比例知識。', descEn:'Test area rankings, hemisphere distribution, and land/ocean ratios.' },
   { id:6, isMap:true,  zh:'第 6 關：大洲分界與綜合挑戰', en:'Level 6: Continent Boundaries & Mastery', descZh:'烏拉爾山、蘇彝士運河、巴拿馬運河、白令海峽與方塊綜合挑戰！', descEn:'Continent boundaries and comprehensive schematic block challenges!' },
-  { id:7, isMap:true,  zh:'第 7 關：官方空白地圖圖釘定位', en:'Level 7: Pin Location on the Official Blank Map', descZh:'在官方空白標準世界地圖（GS(2016)2962 號）上，看閃爍嘅紅點位置，選出正確的大洲或大洋名稱。', descEn:'On the official blank world map (GS(2016)2962), identify the continent or ocean marked by the highlighted dot.' },
+  { id:7, isMap:true,  zh:'第 7 關：官方空白地圖圖釘定位', en:'Level 7: Pin Location on the Official Blank Map', descZh:'在官方空白標準世界地圖（GS(2016)2962 號）上，看閃爍嘅藍點位置，選出正確的大洲或大洋名稱。', descEn:'On the official blank world map (GS(2016)2962), identify the continent or ocean marked by the highlighted dot.' },
   { id:8, isMap:true,  zh:'第 8 關：空白地圖撳洲定位', en:'Level 8: Tap the Continent on the Blank Map', descZh:'直接喺官方空白世界地圖上，撳出指定大洲或大洋所在的位置！', descEn:'Tap the location of the named continent or ocean directly on the official blank world map!' }
 ];
 
@@ -1775,9 +1826,9 @@ function generateLevelQuestions(lv){
         mode: 'mcqPinBlank',
         pulseId: item.id,
         targetId: item.id,
-        stemZh: '官方空白世界地圖上閃爍嘅紅點，代表哪一個' + (item.type === 'cont' ? '大洲' : '大洋') + '？',
-        stemEn: 'Which ' + (item.type === 'cont' ? 'continent' : 'ocean') + ' is marked by the highlighted red dot on the official blank world map?',
-        hintZh: '提示：留意紅點在太平洋中心世界地圖上的相對位置（北(N)、南(S)、西(W)、東(E)）。',
+        stemZh: '官方空白世界地圖上閃爍嘅藍點，代表哪一個' + (item.type === 'cont' ? '大洲' : '大洋') + '？',
+        stemEn: 'Which ' + (item.type === 'cont' ? 'continent' : 'ocean') + ' is marked by the highlighted blue dot on the official blank world map?',
+        hintZh: '提示：留意藍點在太平洋中心世界地圖上的相對位置（北(N)、南(S)、西(W)、東(E)）。',
         hintEn: 'Hint: use the relative position of the dot on this Pacific-centred map (N/S/W/E).',
         opts: opts,
         ansId: item.id, ansZh: item.zh, ansEn: item.en,
@@ -2519,6 +2570,7 @@ function updateHeaderAndTabs(){
 
   document.getElementById('btnName').textContent = '✏️ ' + T('學生資料','Student Info');
   document.getElementById('btnPrint').textContent = '🖨️ ' + T('列印紀錄','Print Record');
+  if(typeof syncMobBtn === 'function') syncMobBtn();
 
   var tabLabels = {
     learn: '🌍 ' + T('認識大洲大洋','Learn'),
@@ -2576,7 +2628,81 @@ document.getElementById('btnSound').onclick = function(){
 document.getElementById('btnName').onclick = openStudentModal;
 document.getElementById('btnPrint').onclick = printRecord;
 
+/* ===================== 手機版模式（Mobile mode） ===================== */
+var MOBKEY = 'dz_mob_v1';
+function mobSaved(){ try{ return localStorage.getItem(MOBKEY); }catch(e){ return null; } }
+function mobIsOn(){ var s = mobSaved(); if(s === null) return (window.innerWidth <= 560); return (s === '1'); }
+function syncMobBtn(){
+  var b = document.getElementById('btnMob');
+  if(!b) return;
+  var on = document.body.classList.contains('mob');
+  var label = T('手機版', 'Mobile view');
+  b.innerHTML = '📱 ' + (on ? '<b>' + label + '</b>' : label);
+}
+function applyMob(on){
+  document.body.classList.toggle('mob', !!on);
+  var b = document.getElementById('btnMob');
+  if(b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  syncMobBtn();
+}
+function setMob(on){ try{ localStorage.setItem(MOBKEY, on ? '1' : '0'); }catch(e){} applyMob(on); }
+function toggleMob(){ setMob(!document.body.classList.contains('mob')); }
+
+/* 雙指縮放地圖（手指兩隻拉放） */
+function attachPinch(svgEl){
+  if(!svgEl || svgEl.__pinchBound) return;
+  svgEl.__pinchBound = true;
+  var pts = {}, baseW = 0, baseD = 0, pinching = false;
+  try{ svgEl.style.touchAction = 'pan-x pan-y'; }catch(e){}
+  function dist(){
+    var ids = Object.keys(pts);
+    if(ids.length < 2) return 0;
+    var a = pts[ids[0]], b = pts[ids[1]];
+    return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+  }
+  svgEl.addEventListener('pointerdown', function(e){
+    pts[e.pointerId] = { x:e.clientX, y:e.clientY };
+    if(Object.keys(pts).length === 2){
+      baseD = dist();
+      baseW = svgEl.getBoundingClientRect().width;
+      pinching = baseD > 0;
+    }
+  }, true);
+  svgEl.addEventListener('pointermove', function(e){
+    if(!pts[e.pointerId]) return;
+    pts[e.pointerId] = { x:e.clientX, y:e.clientY };
+    if(!pinching) return;
+    var d = dist();
+    if(d <= 0 || baseD <= 0) return;
+    var w = baseW * (d / baseD);
+    w = Math.max(280, Math.min(5200, w));
+    svgEl.style.width = w + 'px';
+    if(e.cancelable) e.preventDefault();
+  }, true);
+  function up(e){
+    delete pts[e.pointerId];
+    if(Object.keys(pts).length < 2) pinching = false;
+  }
+  svgEl.addEventListener('pointerup', up, true);
+  svgEl.addEventListener('pointercancel', up, true);
+  svgEl.addEventListener('pointerleave', up, true);
+}
+/* 任何新地圖一出現就自動掛上雙指縮放 */
+document.addEventListener('pointerdown', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  var svg = t.closest('svg.mapsvg');
+  if(svg) attachPinch(svg);
+}, true);
+
+function mobInit(){
+  var b = document.getElementById('btnMob');
+  if(b) b.onclick = function(){ toggleMob(); };
+  applyMob(mobIsOn());
+}
+
 renderAll();
+mobInit();
 </script>
 </body>
 </html>
